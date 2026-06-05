@@ -1,0 +1,29 @@
+{
+  "name": "100hires-agent-workflow-sandbox",
+  "version": "1.0.0",
+  "description": "A safe AI-agent workflow sandbox for ATS operations inspired by 100Hires MCP/API direction.",
+  "type": "module",
+  "scripts": {
+    "demo": "tsx src/cli/demo.ts",
+    "demo:execute": "tsx src/cli/execute-demo.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "ats",
+    "recruiting",
+    "mcp",
+    "ai-agents",
+    "workflow-automation",
+    "100hires"
+  ],
+  "author": "Matias Mercado",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vitest": "latest"
+  }
+}

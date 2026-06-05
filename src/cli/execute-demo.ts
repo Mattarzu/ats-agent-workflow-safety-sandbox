@@ -1,0 +1,53 @@
+import { applications } from "../data/applications.mock.js";
+import { candidates } from "../data/candidates.mock.js";
+import { jobs } from "../data/jobs.mock.js";
+import { executeWorkflow } from "../workflow/executor.js";
+import { buildMoveHighScoreCandidatesPlan } from "../workflow/planner.js";
+import { writeAuditLog } from "../workflow/auditLogger.js";
+
+const job = jobs[0];
+
+if (!job) {
+  throw new Error("No mock job found.");
+}
+
+const dryRunPlan = buildMoveHighScoreCandidatesPlan({
+  job,
+  candidates,
+  applications,
+  minimumScore: 80
+});
+
+const executePlan = {
+  ...dryRunPlan,
+  mode: "execute" as const
+};
+
+const result = executeWorkflow({
+  plan: executePlan,
+  applications,
+  candidates,
+  job,
+  approved: true
+});
+
+const auditPath = writeAuditLog(executePlan);
+
+console.log("");
+console.log("100Hires Agent Workflow Sandbox");
+console.log("================================");
+console.log("");
+console.log("Workflow approved.");
+console.log("");
+console.log(`Executed: ${result.executed ? "yes" : "no"}`);
+console.log(`Moved applications: ${result.movedApplications.length}`);
+console.log(`Email drafts created: ${result.emailDrafts.length}`);
+console.log(`Audit log: ${auditPath}`);
+console.log("");
+
+if (result.emailDrafts.length > 0) {
+  console.log("Sample email draft:");
+  console.log("-------------------");
+  console.log(result.emailDrafts[0]);
+  console.log("");
+}
