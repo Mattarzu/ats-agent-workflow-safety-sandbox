@@ -2,7 +2,7 @@
 
 This project models ATS operations as AI-agent-callable tools.
 
-The current implementation does not connect to the real 100Hires API and does not expose a production MCP server. Instead, it uses a local, deterministic tool layer to demonstrate how recruiting operations can be structured safely.
+The current implementation does not connect to any real external ATS API and does not expose a production MCP server. Instead, it uses a local, deterministic tool layer to demonstrate how recruiting operations can be structured safely.
 
 ## Tool-like actions
 

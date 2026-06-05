@@ -34,7 +34,7 @@ const result = executeWorkflow({
 const auditPath = writeAuditLog(executePlan);
 
 console.log("");
-console.log("100Hires Agent Workflow Sandbox");
+console.log("ATS Agent Workflow Safety Sandbox");
 console.log("================================");
 console.log("");
 console.log("Workflow approved.");

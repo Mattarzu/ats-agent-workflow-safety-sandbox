@@ -22,7 +22,7 @@ const validation = validateWorkflowPlan(plan);
 const pipelineReport = generatePipelineReport(applications);
 
 console.log("");
-console.log("100Hires Agent Workflow Sandbox");
+console.log("ATS Agent Workflow Safety Sandbox");
 console.log("================================");
 console.log("");
 console.log(`Job: ${job.title}`);

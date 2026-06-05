@@ -1,12 +1,12 @@
-# 100Hires Agent Workflow Sandbox
+# ATS Agent Workflow Safety Sandbox
 
-A safe AI-agent workflow demo for ATS operations, inspired by 100Hires' MCP/API direction.
+A portfolio project focused on safe AI-agent workflow execution for ATS-style operations.
 
 ## Why I built this
 
 The original task was to install Cursor, add the Claude Code and Codex extensions, create a public GitHub repository, document the setup and share the README.
 
-I decided to go one step further and build a small technical demo aligned with 100Hires' AI-native recruiting direction.
+I decided to go one step further and build a small technical demo aligned with safe AI-assisted workflow automation.
 
 This project simulates how an AI agent could operate ATS workflows through MCP/API-like tools while keeping critical safeguards in place:
 
@@ -45,7 +45,7 @@ This project simulates how an AI agent could operate ATS workflows through MCP/A
 
 ## Demo concept
 
-100Hires is an ATS platform moving toward AI-assisted recruiting workflows through API and MCP-style integrations.
+This demo models how AI-assisted tools can safely operate structured workflow systems without directly mutating data by default.
 
 This demo models a simplified ATS workflow:
 
@@ -87,7 +87,7 @@ Run tests:
 
 npm test
 Expected dry-run output
-100Hires Agent Workflow Sandbox
+ATS Agent Workflow Safety Sandbox
 ================================
 
 Job: Junior Software Engineer
@@ -175,7 +175,7 @@ Problem 1: Avoiding unsafe automatic execution
 
 I separated dry-run planning from execution. The first command only shows proposed actions. The second command simulates approved execution.
 
-Problem 2: Making the demo relevant without 100Hires API credentials
+Problem 2: Making the demo relevant without external API credentials
 
 I used mock ATS data and designed the tool layer as an adapter-like architecture. This keeps the demo self-contained while showing how it could later connect to a real ATS API.
 
@@ -185,7 +185,7 @@ I added an audit logger that writes workflow metadata, risk level and planned ac
 
 Problem 4: Keeping the scope realistic
 
-I avoided building a full ATS clone. The goal is to demonstrate safe AI-agent workflow design, not recreate the full 100Hires product.
+I avoided building a full ATS clone. The goal is to demonstrate safe AI-agent workflow design, not recreate a full recruiting platform.
 
 Future improvements
 Add a real MCP server wrapper.
