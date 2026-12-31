@@ -1,8 +1,9 @@
-import type { Application } from "../domain/application.js";
+import { canMoveToInterview, type Application } from "../domain/application.js";
 import type { Candidate } from "../domain/candidate.js";
 import type { Job } from "../domain/job.js";
 import type { WorkflowPlan } from "../domain/workflow.js";
 import { draftCandidateEmail } from "../tools/draftCandidateEmail.js";
+import { validateWorkflowPlan } from "./validator.js";
 
 type ExecuteInput = {
   plan: WorkflowPlan;
@@ -19,52 +20,73 @@ export type ExecutionResult = {
   errors: string[];
 };
 
+function blocked(...errors: string[]): ExecutionResult {
+  return { executed: false, movedApplications: [], emailDrafts: [], errors };
+}
+
 export function executeWorkflow(input: ExecuteInput): ExecutionResult {
   const { plan, applications, candidates, job, approved } = input;
 
-  if (!approved) {
-    return {
-      executed: false,
-      movedApplications: [],
-      emailDrafts: [],
-      errors: ["Workflow execution requires explicit approval."]
-    };
+  if (approved !== true) {
+    return blocked("Workflow execution requires explicit approval.");
+  }
+  if (plan.mode !== "execute") {
+    return blocked("Workflow execution requires execute mode.");
   }
 
-  const movedApplications: Application[] = [];
-  const emailDrafts: string[] = [];
+  const validation = validateWorkflowPlan(plan);
+  if (!validation.valid) {
+    return blocked(...validation.errors);
+  }
+  if (plan.actions.length === 0) {
+    return blocked("No actions to execute.");
+  }
 
-  for (const action of plan.actions) {
-    if (action.type === "MOVE_APPLICATION") {
-      const applicationId = String(action.payload.applicationId);
-      const application = applications.find((item) => item.id === applicationId);
+  // Resolve the entire plan against current data before producing any output.
+  const moves = new Map<string, Application>();
+  const drafts = new Map<string, Candidate>();
+  const actionIds = new Set<string>();
 
-      if (!application) {
-        continue;
-      }
+  for (const { id, type, payload } of plan.actions) {
+    if (actionIds.has(id)) {
+      return blocked(`${id}: duplicate action ID.`);
+    }
+    actionIds.add(id);
 
-      movedApplications.push({
-        ...application,
-        stage: "Interview"
-      });
+    const application = applications.find((item) => item.id === payload?.applicationId);
+    if (
+      !application ||
+      !canMoveToInterview(application, job.id) ||
+      payload.jobId !== job.id ||
+      payload.fromStage !== application.stage
+    ) {
+      return blocked(`${id}: missing, ineligible or stale application.`);
     }
 
-    if (action.type === "DRAFT_EMAIL") {
-      const candidateId = String(action.payload.candidateId);
-      const candidate = candidates.find((item) => item.id === candidateId);
+    const candidate = candidates.find((item) => item.id === application.candidateId);
+    if (!candidate || payload.candidateId !== candidate.id) {
+      return blocked(`${id}: missing or mismatched candidate.`);
+    }
 
-      if (!candidate) {
-        continue;
+    if (type === "MOVE_APPLICATION") {
+      if (payload.targetStage !== "Interview" || moves.has(application.id)) {
+        return blocked(`${id}: invalid or duplicate interview move.`);
       }
-
-      emailDrafts.push(draftCandidateEmail(candidate, job));
+      moves.set(application.id, application);
+    } else if (type === "DRAFT_EMAIL") {
+      if (drafts.has(application.id)) {
+        return blocked(`${id}: duplicate email draft.`);
+      }
+      drafts.set(application.id, candidate);
+    } else {
+      return blocked(`${id}: unsupported action.`);
     }
   }
 
   return {
     executed: true,
-    movedApplications,
-    emailDrafts,
+    movedApplications: Array.from(moves.values(), (app) => ({ ...app, stage: "Interview" })),
+    emailDrafts: Array.from(drafts.values(), (candidate) => draftCandidateEmail(candidate, job)),
     errors: []
   };
 }

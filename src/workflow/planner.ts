@@ -1,6 +1,6 @@
 import type { Candidate } from "../domain/candidate.js";
 import type { Job } from "../domain/job.js";
-import type { Application } from "../domain/application.js";
+import { canMoveToInterview, type Application } from "../domain/application.js";
 import type { PlannedAction, WorkflowPlan } from "../domain/workflow.js";
 import { scoreCandidate } from "../tools/scoreCandidate.js";
 
@@ -15,6 +15,10 @@ export function buildMoveHighScoreCandidatesPlan(input: BuildPlanInput): Workflo
   const { job, candidates, applications, minimumScore } = input;
 
   const actions: PlannedAction[] = applications.flatMap((application) => {
+    if (!canMoveToInterview(application, job.id)) {
+      return [];
+    }
+
     const candidate = candidates.find((item) => item.id === application.candidateId);
 
     if (!candidate) {
@@ -27,9 +31,13 @@ export function buildMoveHighScoreCandidatesPlan(input: BuildPlanInput): Workflo
       return [];
     }
 
-    if (application.stage === "Interview" || application.stage === "Offer") {
-      return [];
-    }
+    const context = {
+      applicationId: application.id,
+      candidateId: candidate.id,
+      candidateName: candidate.fullName,
+      jobId: job.id,
+      fromStage: application.stage
+    };
 
     return [
       {
@@ -39,10 +47,7 @@ export function buildMoveHighScoreCandidatesPlan(input: BuildPlanInput): Workflo
         risk: "medium",
         destructive: false,
         payload: {
-          applicationId: application.id,
-          candidateId: candidate.id,
-          candidateName: candidate.fullName,
-          fromStage: application.stage,
+          ...context,
           targetStage: "Interview",
           score: candidateScore.score,
           reasons: candidateScore.reasons,
@@ -56,9 +61,7 @@ export function buildMoveHighScoreCandidatesPlan(input: BuildPlanInput): Workflo
         risk: "low",
         destructive: false,
         payload: {
-          candidateId: candidate.id,
-          candidateName: candidate.fullName,
-          jobId: job.id,
+          ...context,
           jobTitle: job.title
         }
       }

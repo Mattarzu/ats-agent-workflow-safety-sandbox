@@ -31,6 +31,11 @@ const result = executeWorkflow({
   approved: true
 });
 
+if (!result.executed) {
+  console.error("Execution blocked:", result.errors.join("\n"));
+  process.exit(1);
+}
+
 const auditPath = writeAuditLog(executePlan);
 
 console.log("");
