@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { closeSync, fsyncSync, linkSync, mkdirSync, openSync, unlinkSync, writeFileSync } from "node:fs";
+import { closeSync, fsyncSync, linkSync, lstatSync, mkdirSync, openSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { WorkflowPlan } from "../domain/workflow.js";
 
@@ -19,6 +19,9 @@ function publishRecord(pending: string, path: string, retryPath: string): string
 export function writeAuditLog(plan: WorkflowPlan, reviewId?: string): string {
   const auditDir = join(process.cwd(), "audit");
   mkdirSync(auditDir, { recursive: true });
+  if (!lstatSync(auditDir).isDirectory()) {
+    throw new Error("Expected a real audit directory.");
+  }
 
   const payload = {
     timestamp: new Date().toISOString(),
