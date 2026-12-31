@@ -1,5 +1,9 @@
 # ATS Agent Workflow Safety Sandbox
 
+## License
+
+Este proyecto se distribuye bajo la [Apache License 2.0](LICENSE). Los nombres y logotipos no están incluidos en esa licencia; ver [marcas](TRADEMARKS.md).
+
 A portfolio project focused on safe AI-agent workflow execution for ATS-style operations.
 
 ## Why I built this
