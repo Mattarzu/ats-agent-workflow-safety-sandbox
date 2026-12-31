@@ -2,7 +2,9 @@ import type { Candidate } from "../domain/candidate.js";
 import type { Job } from "../domain/job.js";
 import { canMoveToInterview, type Application } from "../domain/application.js";
 import type { PlannedAction, WorkflowPlan } from "../domain/workflow.js";
+import { draftCandidateEmail } from "../tools/draftCandidateEmail.js";
 import { scoreCandidate } from "../tools/scoreCandidate.js";
+import { fingerprint } from "./review.js";
 
 type BuildPlanInput = {
   job: Job;
@@ -13,6 +15,10 @@ type BuildPlanInput = {
 
 export function buildMoveHighScoreCandidatesPlan(input: BuildPlanInput): WorkflowPlan {
   const { job, candidates, applications, minimumScore } = input;
+
+  if (!Number.isFinite(minimumScore)) {
+    throw new RangeError("Minimum score must be finite.");
+  }
 
   const actions: PlannedAction[] = applications.flatMap((application) => {
     if (!canMoveToInterview(application, job.id)) {
@@ -62,7 +68,8 @@ export function buildMoveHighScoreCandidatesPlan(input: BuildPlanInput): Workflo
         destructive: false,
         payload: {
           ...context,
-          jobTitle: job.title
+          jobTitle: job.title,
+          draftFingerprint: fingerprint(draftCandidateEmail(candidate, job))
         }
       }
     ];
@@ -73,6 +80,7 @@ export function buildMoveHighScoreCandidatesPlan(input: BuildPlanInput): Workflo
     mode: "dry-run",
     title: "Move high-score candidates to Interview",
     actions,
+    minimumScore,
     risk: actions.some((action) => action.risk === "medium") ? "medium" : "low",
     requiresHumanConfirmation: true
   };

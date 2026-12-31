@@ -19,6 +19,7 @@ export type WorkflowPlan = {
   mode: "dry-run" | "execute";
   title: string;
   actions: PlannedAction[];
+  minimumScore?: number;
   risk: WorkflowRisk;
   requiresHumanConfirmation: boolean;
 };

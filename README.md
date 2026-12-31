@@ -71,7 +71,9 @@ The demo workflow is:
 
 The workflow does not modify data during dry-run mode.
 
-Run `npm run demo` to preview the plan and `npm run demo:execute` to simulate approval offline. The executor requires both `mode: "execute"` and `approved: true`. It checks every action against the current job, candidate and application stage (Applied or Screening). If any action is stale, duplicated or unsupported, the whole run stops without moves, drafts or a success log. Generate and review a fresh plan before retrying.
+Run `npm run demo` to preview the actions and scores. After review, copy the printed command `npm run demo:execute -- --review <id>`. It rebuilds the plan offline and stops if the threshold, ordered actions, invitation text or other reviewed details changed. The ID ignores the run timestamp and mode. It detects changes but does not authenticate the reviewer. The audit log records the threshold and, when supplied, the review ID. Running `npm run demo:execute` without arguments still simulates approval of a fresh plan.
+
+The executor requires `mode: "execute"` and `approved: true`. Callers can pass `getReviewId(preview)` as `reviewId` to bind approval to a specific plan. The executor checks the current job, candidate and stage (Applied or Screening), recalculates scores, reasons and missing skills, and compares invitation fingerprints without logging email bodies. Older plans are checked against the fields they contain. A stale, duplicate or unsupported action blocks the entire run without moves, drafts or a success log. Review a fresh plan before retrying.
 
 ## Commands
 
