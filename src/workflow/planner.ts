@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Candidate } from "../domain/candidate.js";
 import type { Job } from "../domain/job.js";
 import { canMoveToInterview, type Application } from "../domain/application.js";
@@ -76,7 +77,7 @@ export function buildMoveHighScoreCandidatesPlan(input: BuildPlanInput): Workflo
   });
 
   return {
-    workflowId: `wf_${Date.now()}`,
+    workflowId: `wf_${Date.now()}_${randomUUID()}`,
     mode: "dry-run",
     title: "Move high-score candidates to Interview",
     actions,

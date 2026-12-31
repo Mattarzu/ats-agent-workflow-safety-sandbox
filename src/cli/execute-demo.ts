@@ -43,7 +43,13 @@ if (!result.executed) {
   process.exit(1);
 }
 
-const auditPath = writeAuditLog(executePlan, reviewId);
+let auditPath: string;
+try {
+  auditPath = writeAuditLog(executePlan, reviewId);
+} catch (error) {
+  console.error("Audit logging failed:", error instanceof Error ? error.message : error);
+  process.exit(1);
+}
 
 console.log("");
 console.log("ATS Agent Workflow Safety Sandbox");

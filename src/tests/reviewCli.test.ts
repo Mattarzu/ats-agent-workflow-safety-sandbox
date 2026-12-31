@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,6 +45,21 @@ it("binds a separate execution to the preview and only audits a matching review"
     expect(files).toHaveLength(1);
     const log = JSON.parse(readFileSync(join(auditDir, files[0]!), "utf8"));
     expect(log).toMatchObject({ reviewId: id, minimumScore: 80, totalActions: 6 });
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+it("reports an audit failure without announcing success or replacing existing data", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "ats-audit-failure-"));
+  try {
+    const existing = join(cwd, "audit");
+    writeFileSync(existing, "existing data");
+    const result = run(cwd, "execute-demo");
+    expect(result.status).toBe(1);
+    expect(result.text).toContain("Audit logging failed");
+    expect(result.text).not.toContain("Executed: yes");
+    expect(readFileSync(existing, "utf8")).toBe("existing data");
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

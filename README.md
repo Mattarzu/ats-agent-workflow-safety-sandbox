@@ -71,9 +71,15 @@ The demo workflow is:
 
 The workflow does not modify data during dry-run mode.
 
-Run `npm run demo` to preview the actions and scores. After review, copy the printed command `npm run demo:execute -- --review <id>`. It rebuilds the plan offline and stops if the threshold, ordered actions, invitation text or other reviewed details changed. The ID ignores the run timestamp and mode. It detects changes but does not authenticate the reviewer. The audit log records the threshold and, when supplied, the review ID. Running `npm run demo:execute` without arguments still simulates approval of a fresh plan.
+Run `npm run demo` to preview the actions and scores. After review, copy the printed command `npm run demo:execute -- --review <id>`. It rebuilds the plan offline and stops if the threshold, ordered actions, invitation text or other reviewed details changed. The review ID ignores the workflow ID and mode. It detects changes but does not authenticate the reviewer. The audit log records the threshold and, when supplied, the review ID. Running `npm run demo:execute` without arguments still simulates approval of a fresh plan.
 
 The executor requires `mode: "execute"` and `approved: true`. Callers can pass `getReviewId(preview)` as `reviewId` to bind approval to a specific plan. The executor checks the current job, candidate and stage (Applied or Screening), recalculates scores, reasons and missing skills, and compares invitation fingerprints without logging email bodies. Older plans are checked against the fields they contain. A stale, duplicate or unsupported action blocks the entire run without moves, drafts or a success log. Review a fresh plan before retrying.
+
+### Audit history
+
+Each run gets a timestamp and UUID in its workflow ID. For these IDs the first record uses `audit/<workflowId>.json`. Repeated writes with the same ID keep the original file and add a unique suffix to the new filename. Long or nonportable custom IDs are kept in the JSON with a generated filename. Use the path printed by the CLI or returned by `writeAuditLog`.
+
+The logger writes and syncs a temporary file before publishing it with a hard link. This requires a filesystem that supports hard links. Read only `audit/*.json` as completed records. An interrupted process may leave a hidden `.pending-*` file. The CLI exits with an error if logging fails.
 
 ## Commands
 
