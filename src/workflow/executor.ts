@@ -3,6 +3,8 @@ import type { Candidate } from "../domain/candidate.js";
 import type { Job } from "../domain/job.js";
 import type { WorkflowPlan } from "../domain/workflow.js";
 import { draftCandidateEmail } from "../tools/draftCandidateEmail.js";
+import { scoreCandidate, type CandidateScore } from "../tools/scoreCandidate.js";
+import { fingerprint, getReviewId, matchesReview } from "./review.js";
 import { validateWorkflowPlan } from "./validator.js";
 
 type ExecuteInput = {
@@ -11,6 +13,7 @@ type ExecuteInput = {
   candidates: Candidate[];
   job: Job;
   approved: boolean;
+  reviewId?: string;
 };
 
 export type ExecutionResult = {
@@ -34,6 +37,10 @@ export function executeWorkflow(input: ExecuteInput): ExecutionResult {
     return blocked("Workflow execution requires execute mode.");
   }
 
+  if (input.reviewId !== undefined && input.reviewId !== getReviewId(plan)) {
+    return blocked("Plan differs from the reviewed workflow. Review a fresh plan.");
+  }
+
   const validation = validateWorkflowPlan(plan);
   if (!validation.valid) {
     return blocked(...validation.errors);
@@ -43,8 +50,11 @@ export function executeWorkflow(input: ExecuteInput): ExecutionResult {
   }
 
   // Resolve the entire plan against current data before producing any output.
+  const { minimumScore } = plan;
+  const requireAllFields = minimumScore !== undefined;
   const moves = new Map<string, Application>();
-  const drafts = new Map<string, Candidate>();
+  const drafts = new Map<string, string>();
+  const scores = new Map<string, CandidateScore>();
   const actionIds = new Set<string>();
 
   for (const { id, type, payload } of plan.actions) {
@@ -68,16 +78,40 @@ export function executeWorkflow(input: ExecuteInput): ExecutionResult {
       return blocked(`${id}: missing or mismatched candidate.`);
     }
 
+    const current = scores.get(candidate.id) ?? scoreCandidate(candidate, job);
+    scores.set(candidate.id, current);
+    if (minimumScore !== undefined && current.score < minimumScore) {
+      return blocked(`${id}: candidate is below the reviewed minimum score.`);
+    }
+
     if (type === "MOVE_APPLICATION") {
       if (payload.targetStage !== "Interview" || moves.has(application.id)) {
         return blocked(`${id}: invalid or duplicate interview move.`);
+      }
+      const evidence = {
+        candidateName: candidate.fullName,
+        score: current.score,
+        reasons: current.reasons,
+        gaps: current.gaps
+      };
+      if (!matchesReview(payload, evidence, requireAllFields)) {
+        return blocked(`${id}: stale candidate or scoring evidence.`);
       }
       moves.set(application.id, application);
     } else if (type === "DRAFT_EMAIL") {
       if (drafts.has(application.id)) {
         return blocked(`${id}: duplicate email draft.`);
       }
-      drafts.set(application.id, candidate);
+      const draft = draftCandidateEmail(candidate, job);
+      const invitation = {
+        candidateName: candidate.fullName,
+        jobTitle: job.title,
+        draftFingerprint: fingerprint(draft)
+      };
+      if (!matchesReview(payload, invitation, requireAllFields)) {
+        return blocked(`${id}: stale interview invitation.`);
+      }
+      drafts.set(application.id, draft);
     } else {
       return blocked(`${id}: unsupported action.`);
     }
@@ -86,7 +120,7 @@ export function executeWorkflow(input: ExecuteInput): ExecutionResult {
   return {
     executed: true,
     movedApplications: Array.from(moves.values(), (app) => ({ ...app, stage: "Interview" })),
-    emailDrafts: Array.from(drafts.values(), (candidate) => draftCandidateEmail(candidate, job)),
+    emailDrafts: Array.from(drafts.values()),
     errors: []
   };
 }

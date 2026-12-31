@@ -23,11 +23,18 @@ const executePlan = {
   mode: "execute" as const
 };
 
+const [flag, reviewId, ...extra] = process.argv.slice(2);
+if (flag !== undefined && (flag !== "--review" || !reviewId || extra.length > 0)) {
+  console.error("Execution blocked: expected --review <plan ID>. Run npm run demo to review the plan.");
+  process.exit(1);
+}
+
 const result = executeWorkflow({
   plan: executePlan,
   applications,
   candidates,
   job,
+  ...(reviewId !== undefined && { reviewId }),
   approved: true
 });
 
@@ -36,7 +43,7 @@ if (!result.executed) {
   process.exit(1);
 }
 
-const auditPath = writeAuditLog(executePlan);
+const auditPath = writeAuditLog(executePlan, reviewId);
 
 console.log("");
 console.log("ATS Agent Workflow Safety Sandbox");

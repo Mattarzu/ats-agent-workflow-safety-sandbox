@@ -10,6 +10,10 @@ export function validateWorkflowPlan(plan: WorkflowPlan): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
 
+  if (plan.minimumScore !== undefined && !Number.isFinite(plan.minimumScore)) {
+    errors.push("Minimum score must be finite.");
+  }
+
   if (plan.actions.length === 0) {
     warnings.push("No actions were generated.");
   }
