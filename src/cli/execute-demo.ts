@@ -1,27 +1,4 @@
-import { applications } from "../data/applications.mock.js";
-import { candidates } from "../data/candidates.mock.js";
-import { jobs } from "../data/jobs.mock.js";
-import { executeWorkflow } from "../workflow/executor.js";
-import { buildMoveHighScoreCandidatesPlan } from "../workflow/planner.js";
-import { writeAuditLog } from "../workflow/auditLogger.js";
-
-const job = jobs[0];
-
-if (!job) {
-  throw new Error("No mock job found.");
-}
-
-const dryRunPlan = buildMoveHighScoreCandidatesPlan({
-  job,
-  candidates,
-  applications,
-  minimumScore: 80
-});
-
-const executePlan = {
-  ...dryRunPlan,
-  mode: "execute" as const
-};
+import { executeDemo } from "../workflow/demo.js";
 
 const [flag, reviewId, ...extra] = process.argv.slice(2);
 if (flag !== undefined && (flag !== "--review" || !reviewId || extra.length > 0)) {
@@ -29,28 +6,14 @@ if (flag !== undefined && (flag !== "--review" || !reviewId || extra.length > 0)
   process.exit(1);
 }
 
-const result = executeWorkflow({
-  plan: executePlan,
-  applications,
-  candidates,
-  job,
-  ...(reviewId !== undefined && { reviewId }),
-  approved: true
-});
-
-if (!result.executed) {
-  console.error("Execution blocked:", result.errors.join("\n"));
+const execution = executeDemo({ approved: true, reviewId });
+if (!execution.ok) {
+  const label = execution.reason === "audit" ? "Audit logging failed:" : "Execution blocked:";
+  console.error(label, execution.message);
   process.exit(1);
 }
 
-let auditPath: string;
-try {
-  auditPath = writeAuditLog(executePlan, reviewId);
-} catch (error) {
-  console.error("Audit logging failed:", error instanceof Error ? error.message : error);
-  process.exit(1);
-}
-
+const { result, auditPath } = execution;
 console.log("");
 console.log("ATS Agent Workflow Safety Sandbox");
 console.log("================================");

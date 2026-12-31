@@ -6,6 +6,7 @@
   "scripts": {
     "demo": "node --import tsx src/cli/demo.ts",
     "demo:execute": "node --import tsx src/cli/execute-demo.ts",
+    "mcp": "node --import tsx src/cli/mcp.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"

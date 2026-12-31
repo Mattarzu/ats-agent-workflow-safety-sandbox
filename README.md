@@ -75,6 +75,10 @@ Run `npm run demo` to preview the actions and scores. After review, copy the pri
 
 The executor requires `mode: "execute"` and `approved: true`. Callers can pass `getReviewId(preview)` as `reviewId` to bind approval to a specific plan. The executor checks the current job, candidate and stage (Applied or Screening), recalculates scores, reasons and missing skills, and compares invitation fingerprints without logging email bodies. Older plans are checked against the fields they contain. A stale, duplicate or unsupported action blocks the entire run without moves, drafts or a success log. Review a fresh plan before retrying.
 
+### Local MCP server
+
+Start `npm run --silent mcp` in the project directory for a preview-only stdio session. The two tools simulate the same workflow as the CLI. A human can authorize one execution attempt by starting a new session with `npm run --silent mcp -- --approve-review <id>`. Preview the plan again in that session before calling the execution tool. See [MCP tools and approval](docs/mcp-tool-design.md) for client setup and limits.
+
 ### Audit history
 
 Each run gets a timestamp and UUID in its workflow ID. For these IDs the first record uses `audit/<workflowId>.json`. Repeated writes with the same ID keep the original file and add a unique suffix to the new filename. Long or nonportable custom IDs are kept in the JSON with a generated filename. Use the path printed by the CLI or returned by `writeAuditLog`.
@@ -204,7 +208,6 @@ Problem 4: Keeping the scope realistic
 I avoided building a full ATS clone. The goal is to demonstrate safe AI-agent workflow design, not recreate a full recruiting platform.
 
 Future improvements
-Add a real MCP server wrapper.
 Add a REST API adapter.
 Add a lightweight React dashboard.
 Add OAuth-style user permissions.

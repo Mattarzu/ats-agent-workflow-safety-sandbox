@@ -1,24 +1,10 @@
-import { applications } from "../data/applications.mock.js";
-import { candidates } from "../data/candidates.mock.js";
-import { jobs } from "../data/jobs.mock.js";
 import { generatePipelineReport } from "../tools/generatePipelineReport.js";
-import { buildMoveHighScoreCandidatesPlan } from "../workflow/planner.js";
+import { buildDemoPlan, demoData } from "../workflow/demo.js";
 import { getReviewId } from "../workflow/review.js";
 import { validateWorkflowPlan } from "../workflow/validator.js";
 
-const job = jobs[0];
-
-if (!job) {
-  throw new Error("No mock job found.");
-}
-
-const plan = buildMoveHighScoreCandidatesPlan({
-  job,
-  candidates,
-  applications,
-  minimumScore: 80
-});
-
+const { job, applications } = demoData;
+const plan = buildDemoPlan();
 const validation = validateWorkflowPlan(plan);
 const pipelineReport = generatePipelineReport(applications);
 
