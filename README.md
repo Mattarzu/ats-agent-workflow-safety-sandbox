@@ -71,6 +71,8 @@ The demo workflow is:
 
 The workflow does not modify data during dry-run mode.
 
+Run `npm run demo` to preview the plan and `npm run demo:execute` to simulate approval offline. The executor requires both `mode: "execute"` and `approved: true`. It checks every action against the current job, candidate and application stage (Applied or Screening). If any action is stale, duplicated or unsupported, the whole run stops without moves, drafts or a success log. Generate and review a fresh plan before retrying.
+
 ## Commands
 
 Install dependencies:
